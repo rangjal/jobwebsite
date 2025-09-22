@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Details - Job Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav style="background:#232323;padding:1rem 0;text-align:center;">
+    <a href="index.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Jobs</a>
+    <a href="profile.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Profile</a>
+    <a href="admin.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Admin</a>
+    <a href="feedback.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Feedback</a>
+  </nav>
+
+  <div id="job-details" style="max-width:700px;margin:2rem auto;padding:2rem;background:#232323;color:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,0.15);"></div>
+  <a href="index.html" style="color:#03dac6;text-decoration:underline;display:block;text-align:center;margin-top:2rem;">&#8592; Back to jobs</a>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:5000';
+
+    function getJobId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('id');
+    }
+
+    const jobId = getJobId();
+    const jobDetailsDiv = document.getElementById('job-details');
+    if (!jobId) {
+      jobDetailsDiv.innerHTML = '<div style="color:red;">No job selected.</div>';
+    } else {
+      fetch(`${API_BASE_URL}/api/jobs/${jobId}`)
+        .then(res => res.json())
+        .then(job => {
+          if (!job || job.error) {
+            jobDetailsDiv.innerHTML = '<div style="color:red;">Job not found.</div>';
+            return;
+          }
+          jobDetailsDiv.innerHTML = `
+            <h2 style="color:#03dac6;">${job.title}</h2>
+            <h3 style="margin-bottom:1rem;">${job.company}</h3>
+            <img src="${job.logo || 'https://via.placeholder.com/96?text=Logo'}" alt="${job.company} logo" style="width:96px;height:96px;object-fit:contain;border-radius:12px;margin-bottom:1rem;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,0.10);">
+            <div style="margin-bottom:0.7rem;"><strong>Location:</strong> ${job.location}</div>
+            <div style="margin-bottom:0.7rem;"><strong>Type:</strong> ${job.type || 'N/A'}</div>
+            <div style="margin-bottom:0.7rem;"><strong>Salary:</strong> ${job.salary || 'N/A'}</div>
+            <div style="margin-bottom:0.7rem;"><strong>Skills:</strong> ${job.skills || 'N/A'}</div>
+            <div style="margin-bottom:0.7rem;"><strong>Experience:</strong> ${job.experience || 'N/A'}</div>
+            <div style="margin-bottom:0.7rem;"><strong>Deadline:</strong> ${job.deadline ? new Date(job.deadline).toLocaleDateString() : 'N/A'}</div>
+            <div style="margin-bottom:0.7rem;"><strong>Benefits:</strong> ${job.benefits || 'N/A'}</div>
+            <p style="margin-top:1.5rem;">${job.description || ''}</p>
+            <button id="apply-now-btn" style="background:#03dac6;color:#232323;padding:0.7rem 1.5rem;border:none;border-radius:8px;font-size:1.1rem;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:pointer;margin-bottom:1.5rem;">Apply Now</button>
+            <div id="apply-form-section" style="display:none;margin-top:1.5rem;">
+              <form id="details-apply-form">
+                <input type="text" id="details-apply-name" placeholder="Your Name" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+                <input type="email" id="details-apply-email" placeholder="Your Email" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+                <textarea id="details-apply-message" placeholder="Message (optional)" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;min-height:60px;"></textarea>
+                <button type="submit" style="width:95%;background:#03dac6;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Send Application</button>
+                <div id="details-apply-status" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+              </form>
+            </div>
+          `;
+
+          // Apply Now button logic
+          document.getElementById('apply-now-btn').onclick = function() {
+            document.getElementById('apply-form-section').style.display = 'block';
+            this.style.display = 'none';
+          };
+
+          // Application form logic
+          document.getElementById('details-apply-form').onsubmit = async function(e) {
+            e.preventDefault();
+            const statusDiv = document.getElementById('details-apply-status');
+            statusDiv.textContent = '';
+            const name = document.getElementById('details-apply-name').value.trim();
+            const email = document.getElementById('details-apply-email').value.trim();
+            const message = document.getElementById('details-apply-message').value.trim();
+            if (!name || !email) {
+              statusDiv.textContent = 'Name and email are required.';
+              statusDiv.style.color = 'red';
+              return;
+            }
+            try {
+              const res = await fetch(`${API_BASE_URL}/api/jobs/${jobId}/apply`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, message })
+              });
+              const data = await res.json();
+              if (res.ok) {
+                statusDiv.textContent = 'Application sent!';
+                statusDiv.style.color = '#03dac6';
+                setTimeout(() => {
+                  document.getElementById('apply-form-section').style.display = 'none';
+                  document.getElementById('apply-now-btn').style.display = 'block';
+                }, 1200);
+              } else {
+                statusDiv.textContent = data.error || 'Failed to send application.';
+                statusDiv.style.color = 'red';
+              }
+            } catch {
+              statusDiv.textContent = 'Server error.';
+              statusDiv.style.color = 'red';
+            }
+          };
+        })
+        .catch(() => {
+          jobDetailsDiv.innerHTML = '<div style="color:red;">Failed to load job details.</div>';
+        });
+    }
+  </script>
+</body>
+</html>

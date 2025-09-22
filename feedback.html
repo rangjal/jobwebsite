@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Feedback - Job Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav style="background:#232323;padding:1rem 0;text-align:center;">
+    <a href="index.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Jobs</a>
+    <a href="profile.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Profile</a>
+    <a href="admin.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Admin</a>
+    <a href="feedback.html" style="color:#03dac6;margin:0 1.5rem;font-weight:bold;text-decoration:none;">Feedback</a>
+  </nav>
+
+  <div style="max-width:400px;margin:2rem auto;padding:2rem;background:#232323;color:#fff;border-radius:16px;">
+    <h2 style="margin-bottom:1rem;">Send Feedback</h2>
+    <form id="feedback-form">
+      <input type="text" id="feedback-user" placeholder="Your Name" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+      <input type="email" id="feedback-email" placeholder="Your Email" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+      <textarea id="feedback-message" placeholder="Your Feedback" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;min-height:60px;"></textarea>
+      <button type="submit" style="width:95%;background:#03dac6;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Send</button>
+      <div id="feedback-status" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:5000';
+    const feedbackForm = document.getElementById('feedback-form');
+    const feedbackStatus = document.getElementById('feedback-status');
+
+    feedbackForm.onsubmit = async function(e) {
+      e.preventDefault();
+      feedbackStatus.textContent = '';
+      const user = document.getElementById('feedback-user').value.trim();
+      const email = document.getElementById('feedback-email').value.trim();
+      const message = document.getElementById('feedback-message').value.trim();
+      if (!user || !email || !message) {
+        feedbackStatus.textContent = 'All fields are required.';
+        feedbackStatus.style.color = 'red';
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/feedback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user, email, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          feedbackStatus.textContent = 'Thank you for your feedback!';
+          feedbackStatus.style.color = '#03dac6';
+          feedbackForm.reset();
+        } else {
+          feedbackStatus.textContent = data.error || 'Failed to send feedback.';
+          feedbackStatus.style.color = 'red';
+        }
+      } catch {
+        feedbackStatus.textContent = 'Server error.';
+        feedbackStatus.style.color = 'red';
+      }
+    };
+  </script>
+</body>

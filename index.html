@@ -1,0 +1,744 @@
+<!-- Applications Modal (Admin) -->
+  <div id="applications-modal" class="modal">
+    <div class="modal-content" style="max-width:500px;">
+      <button class="close-modal" id="close-applications-modal">&times;</button>
+      <h2 style="margin-bottom:1rem;">Job Applications</h2>
+      <div id="applications-list" style="text-align:left;font-size:1rem;color:#fff;"></div>
+      <div class="pagination-controls" style="text-align:center; margin:2rem 0;">
+  <button id="prev-page-btn" disabled>Previous</button>
+  <span id="page-info"></span>
+  <button id="next-page-btn">Next</button>
+</div>
+    </div>
+  </div>
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta charset="UTF-8">
+  <title>Job Portal Homepage</title>
+
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #121212 60%, #03dac6 100%);
+      color: #fff;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    header {
+      background: #232323;
+      padding: 1.2rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    }
+    header h1 {
+      font-size: 2rem;
+      color: #03dac6;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.08rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      padding: 0.2rem 0.7rem;
+      border-radius: 4px;
+    }
+    nav a:hover {
+      background: #03dac6;
+      color: #232323;
+    }
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem 2rem 2rem;
+      background: rgba(35,35,35,0.95);
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      margin-bottom: 2rem;
+    }
+    .hero h2 {
+      font-size: 2.7rem;
+      margin-bottom: 1rem;
+      color: #03dac6;
+      font-weight: 700;
+    }
+    .hero p {
+      font-size: 1.18rem;
+      color: #b2dfdb;
+      margin-bottom: 1.5rem;
+    }
+    .buttons {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+    .buttons a {
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(90deg, #03dac6 60%, #00bfa5 100%);
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1.08rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      transition: background 0.3s, color 0.3s, transform 0.2s;
+    }
+    .buttons a:hover {
+      background: #00bfa5;
+      color: #232323;
+      transform: translateY(-2px) scale(1.04);
+    }
+    .job-gallery {
+      margin-top: 2rem;
+    }
+    .job-gallery h3 {
+      font-size: 1.5rem;
+      color: #03dac6;
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+    }
+    #job-search, #job-type-filter {
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem;
+      font-size: 1.08rem;
+      background: #232323;
+      color: #fff;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: background 0.2s;
+    }
+    #job-search:focus, #job-type-filter:focus {
+      background: #03dac6;
+      color: #232323;
+      outline: none;
+    }
+    .job-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+    .job-card {
+      background: #fff;
+      color: #232323;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(3,218,198,0.10);
+      padding: 2.2rem 1.7rem;
+      min-width: 240px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.12rem;
+      font-weight: 500;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid #e0e0e0;
+    }
+    .job-card:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 8px 32px rgba(3,218,198,0.18);
+      background: #03dac6;
+      color: #232323;
+      border-color: #03dac6;
+    }
+    .job-card .job-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.7rem;
+    }
+    .job-card img.job-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-bottom: 0.7rem;
+      background: #f5f5f5;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.10);
+      display: block;
+    }
+    .job-company-location {
+      font-size: 1.08rem;
+      margin-bottom: 0.3rem;
+      text-align: center;
+    }
+    .job-card .apply-btn {
+      margin-top: 1.2rem;
+      background: linear-gradient(90deg, #00bfa5 60%, #03dac6 100%);
+      color: #232323;
+      padding: 0.6rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1.08rem;
+      cursor: pointer;
+      z-index: 2;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+    }
+    .job-card .apply-btn:hover {
+      background: #232323;
+      color: #03dac6;
+      transform: scale(1.05);
+    }
+    .admin-delete-btn, .admin-apps-btn {
+      font-size: 0.95rem;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-weight: 500;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: background 0.2s, color 0.2s;
+    }
+    .admin-delete-btn {
+      background: #e53935;
+      color: #fff;
+      border: none;
+    }
+    .admin-delete-btn:hover {
+      background: #b71c1c;
+    }
+    .admin-apps-btn {
+      background: #03dac6;
+      color: #232323;
+      border: none;
+    }
+    .admin-apps-btn:hover {
+      background: #00bfa5;
+      color: #fff;
+    }
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: auto;
+      background: rgba(0,0,0,0.6);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #232323;
+      color: #fff;
+      margin: auto;
+      padding: 2.5rem 3rem;
+      border-radius: 16px;
+      max-width: 420px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.18);
+      position: relative;
+      text-align: center;
+    }
+    .modal-content img.job-logo {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+    }
+    .close-modal {
+      position: absolute;
+      top: 10px;
+      right: 18px;
+      font-size: 2rem;
+      color: #fff;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: color 0.2s;
+    }
+    .close-modal:hover {
+      color: #03dac6;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #060606;
+      margin-top: 2rem;
+      color: #888;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.10);
+    }
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      .job-images {
+        gap: 1.2rem;
+      }
+      .modal-content {
+        padding: 1.5rem 1rem;
+        max-width: 98vw;
+      }
+      header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem 1rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .job-card {
+        min-width: 90vw;
+        padding: 1.2rem 0.5rem;
+      }
+      .hero {
+        padding: 2rem 0.5rem;
+      }
+      .job-gallery h3 {
+        font-size: 1.1rem;
+      }
+      .buttons a {
+        padding: 0.7rem 1rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+
+  <header>
+    <h1>JobPortal</h1>
+    <nav>
+      <a href="#job-list" id="nav-jobs-btn">Jobs</a>
+      <a href="#" id="open-profile-modal-nav">Profile</a>
+      <a href="#" id="open-admin-dashboard-nav" style="display:none;">Admin</a>
+    </nav>
+  </header>
+  <section class="hero">
+    <h2>Find Your Dream Job</h2>
+    <p>Connect with top companies and explore exciting career opportunities.</p>
+    <div class="buttons">
+      <a href="#" id="get-started-btn">Get Started</a>
+    </div>
+    <section class="job-gallery">
+      <h3>Top Career Fields</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: center; margin: 1rem auto 2rem auto; max-width: 600px;">
+        <input type="text" id="job-search" placeholder="Search jobs by title, company, or location..." style="flex:2; min-width:180px;">
+        <select id="job-type-filter" style="flex:1; min-width:120px;">
+          <option value="">All Types</option>
+          <option value="Onsite">Onsite</option>
+          <option value="Remote">Remote</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+      </div>
+      <div class="job-images" id="job-list">
+      <!-- Job cards will be loaded here dynamically -->
+      </div>
+      <!-- Modal for job application -->
+      <div id="apply-modal" class="modal">
+        <div class="modal-content" id="apply-modal-content">
+          <button class="close-modal" id="close-apply-modal">&times;</button>
+          <h2 style="margin-bottom:1rem;">Apply for Job</h2>
+          <form id="apply-form">
+            <input type="text" id="apply-name" placeholder="Your Name" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+            <input type="email" id="apply-email" placeholder="Your Email" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+            <textarea id="apply-message" placeholder="Message (optional)" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;min-height:60px;"></textarea>
+            <button type="submit" style="width:95%;background:#03dac6;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Send Application</button>
+            <div id="apply-message-status" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <footer>
+    &copy; 2025 JobPortal. All rights reserved.
+  </footer>
+
+  <!-- Registration Modal -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content" style="max-width:350px;">
+      <button class="close-modal" id="close-register-modal">&times;</button>
+      <h2 style="margin-bottom:1rem;">Register</h2>
+      <form id="register-form">
+        <input type="text" id="reg-username" placeholder="Username" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <input type="email" id="reg-email" placeholder="Email" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <input type="password" id="reg-password" placeholder="Password" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <button type="submit" style="width:95%;background:#03dac6;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Register</button>
+        <div id="register-message" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Post Job Modal -->
+  <div id="postjob-modal" class="modal">
+    <div class="modal-content" style="max-width:350px;">
+      <button class="close-modal" id="close-postjob-modal">&times;</button>
+      <h2 style="margin-bottom:1rem;">Post a Job</h2>
+      <form id="postjob-form">
+        <input type="text" id="job-title" placeholder="Job Title" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <input type="text" id="job-company" placeholder="Company" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <input type="text" id="job-location" placeholder="Location" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <input type="url" id="job-logo" placeholder="Logo URL (optional)" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <textarea id="job-description" placeholder="Job Description" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;min-height:80px;"></textarea>
+        <button type="submit" style="width:95%;background:#03dac6;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Post Job</button>
+        <div id="postjob-message" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+        <!-- Add these fields inside your #postjob-form -->
+<input type="text" id="job-type" placeholder="Job Type (e.g. Full-time)" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+<input type="text" id="job-salary" placeholder="Salary Range" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+<input type="text" id="job-skills" placeholder="Required Skills (comma separated)" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+<input type="text" id="job-experience" placeholder="Experience Level (e.g. 3+ years)" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+<input type="date" id="job-deadline" placeholder="Application Deadline" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+<textarea id="job-benefits" placeholder="Benefits" style="width:90%;margin-bottom:0.7rem;padding:0.5rem;min-height:40px;"></textarea>
+div.addEventListener('click', (e) => {
+  if (!e.target.classList.contains('apply-btn') && !e.target.classList.contains('admin-delete-btn') && !e.target.classList.contains('admin-apps-btn')) {
+    window.location.hash = `#job/${job._id}`;
+    showJobDetailsPage(job._id);
+  }
+});
+
+// After renderJobs, add:
+function showJobDetailsPage(jobId) {
+  document.querySelector('.hero').style.display = 'none';
+  let detailsSection = document.getElementById('job-details-page');
+  if (!detailsSection) {
+    detailsSection = document.createElement('section');
+    detailsSection.id = 'job-details-page';
+    detailsSection.style = 'padding:2rem;';
+    document.body.appendChild(detailsSection);
+  }
+  detailsSection.style.display = 'block';
+  fetch(`${API_BASE_URL}/api/jobs/${jobId}`)
+    .then(res => res.json())
+    .then(job => {
+      detailsSection.innerHTML = `
+        <h2>${job.title}</h2>
+        <h3>${job.company}</h3>
+        <img src="${job.logo || 'https://via.placeholder.com/48?text=Logo'}" style="width:96px;">
+        <div><strong>Location:</strong> ${job.location}</div>
+        <div><strong>Type:</strong> ${job.type}</div>
+        <div><strong>Salary:</strong> ${job.salary}</div>
+        <div><strong>Skills:</strong> ${job.skills}</div>
+        <div><strong>Experience:</strong> ${job.experience}</div>
+        <div><strong>Deadline:</strong> ${job.deadline ? new Date(job.deadline).toLocaleDateString() : ''}</div>
+        <div><strong>Benefits:</strong> ${job.benefits}</div>
+        <p>${job.description}</p>
+        <button onclick="window.location.reload()">Back to Jobs</button>
+      `;
+    });
+}
+
+
+      </form>
+      </div>
+  </div>
+
+  <button id="open-postjob-modal" style="position:fixed;bottom:90px;right:30px;background:#00bfa5;color:#121212;padding:0.9rem 1.5rem;border:none;border-radius:8px;font-size:1.1rem;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:pointer;z-index:2000;">Post Job</button>
+
+  <button id="open-register-modal" style="position:fixed;bottom:30px;right:30px;background:#03dac6;color:#121212;padding:0.9rem 1.5rem;border:none;border-radius:8px;font-size:1.1rem;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:pointer;z-index:2000;">Register</button>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content" style="max-width:350px;">
+      <button class="close-modal" id="close-login-modal">&times;</button>
+      <h2 style="margin-bottom:1rem;">Login</h2>
+      <form id="login-form">
+        <input type="text" id="login-username" placeholder="Username" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <input type="password" id="login-password" placeholder="Password" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+        <button type="submit" style="width:95%;background:#00bfa5;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Login</button>
+        <div id="login-message" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+      </form>
+    </div>
+  </div>
+
+
+  <button id="open-login-modal" style="position:fixed;bottom:150px;right:30px;background:#00bfa5;color:#121212;padding:0.9rem 1.5rem;border:none;border-radius:8px;font-size:1.1rem;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:pointer;z-index:2000;">Login</button>
+  <button id="open-profile-modal" style="position:fixed;bottom:210px;right:30px;background:#232323;color:#03dac6;padding:0.9rem 1.5rem;border:none;border-radius:8px;font-size:1.1rem;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:pointer;z-index:2000;display:none;">Profile</button>
+  <button id="open-admin-dashboard" style="position:fixed;bottom:270px;right:30px;background:#ffb300;color:#232323;padding:0.9rem 1.5rem;border:none;border-radius:8px;font-size:1.1rem;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,0.18);cursor:pointer;z-index:2000;display:none;">Admin Dashboard</button>
+
+  <!-- Admin Dashboard Modal -->
+  <div id="admin-dashboard-modal" class="modal">
+    <div class="modal-content" style="max-width:700px;text-align:left;">
+      <button class="close-modal" id="close-admin-dashboard">&times;</button>
+      <h2 style="margin-bottom:1rem;">Admin Dashboard</h2>
+      <div id="admin-analytics" style="margin-bottom:2rem;"></div>
+      <h3>Manage Jobs</h3>
+      <div id="admin-jobs-list" style="margin-bottom:2rem;"></div>
+      <h3>Manage Users</h3>
+      <div id="admin-users-list"></div>
+    </div>
+  </div>
+
+<!-- Feedback Modal -->
+<div id="feedback-modal" class="modal">
+  <div class="modal-content" style="max-width:350px;">
+    <button class="close-modal" id="close-feedback-modal">&times;</button>
+    <h2 style="margin-bottom:1rem;">Send Feedback</h2>
+    <form id="feedback-form">
+      <input type="text" id="feedback-user" placeholder="Your Name" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+      <input type="email" id="feedback-email" placeholder="Your Email" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;">
+      <textarea id="feedback-message" placeholder="Your Feedback" required style="width:90%;margin-bottom:0.7rem;padding:0.5rem;min-height:60px;"></textarea>
+      <button type="submit" style="width:95%;background:#03dac6;color:#121212;padding:0.7rem;border:none;border-radius:6px;font-weight:bold;">Send</button>
+      <div id="feedback-status" style="margin-top:0.7rem;font-size:0.95rem;"></div>
+    </form>
+  </div>
+</div>
+
+  <script>
+document.addEventListener('DOMContentLoaded', function() {
+  // --- Job Icons ---
+  const jobIcons = {
+    'Frontend Developer': '💻',
+    'UI/UX Designer': '🎨',
+    'Marketing': '📢',
+    'HR': '🧑‍💼',
+    // Add more as needed
+  };
+  const API_BASE_URL = 'http://localhost:5000';
+
+  // --- JOBS ---
+  fetch(`${API_BASE_URL}/api/jobs?page=1&limit=20`)
+    .then(response => response.json())
+    .then(data => {
+      let allJobs = Array.isArray(data) ? data : data.jobs;
+      renderJobs(allJobs);
+    });
+
+  function renderJobs(filteredJobs) {
+    const jobList = document.getElementById('job-list');
+    if (!jobList) return;
+    if (!filteredJobs || filteredJobs.length === 0) {
+      jobList.innerHTML = '<div style="color:#ccc;">No jobs found.</div>';
+      return;
+    }
+    jobList.innerHTML = filteredJobs.map(job => `
+      <div class="job-card" data-jobid="${job._id}">
+        <span class="job-icon">${jobIcons[job.title] || '💼'}</span>
+        <img src="${job.logo || 'https://via.placeholder.com/48?text=Logo'}" class="job-logo" alt="${job.company} logo">
+        <div class="job-company-location">${job.company} &mdash; ${job.location}</div>
+        <div><strong>${job.title}</strong></div>
+        <button class="apply-btn" data-jobid="${job._id}">Apply</button>
+      </div>
+    `).join('');
+
+    // Card click: go to job details
+    jobList.querySelectorAll('.job-card').forEach(card => {
+      card.addEventListener('click', function(e) {
+        if (e.target.classList.contains('apply-btn')) return;
+        const jobId = card.getAttribute('data-jobid');
+        window.location.href = `job-details.html?id=${jobId}`;
+      });
+    });
+
+    // Apply button: open modal
+    jobList.querySelectorAll('.apply-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const jobId = btn.getAttribute('data-jobid');
+        fetch(`${API_BASE_URL}/api/jobs/${jobId}`)
+          .then(res => res.json())
+          .then(job => {
+            document.getElementById('apply-modal').style.display = 'flex';
+            document.getElementById('apply-form').reset();
+            document.getElementById('apply-message-status').textContent = '';
+            document.getElementById('apply-modal-content').querySelector('h2').textContent =
+              `Apply for ${job.title} at ${job.company}`;
+            document.getElementById('apply-form').setAttribute('data-jobid', jobId);
+          });
+      });
+    });
+  }
+
+  // --- APPLY FORM ---
+  document.getElementById('apply-form').onsubmit = async function(e) {
+    e.preventDefault();
+    const jobId = this.getAttribute('data-jobid');
+    const name = document.getElementById('apply-name').value.trim();
+    const email = document.getElementById('apply-email').value.trim();
+    const message = document.getElementById('apply-message').value.trim();
+    const statusDiv = document.getElementById('apply-message-status');
+    statusDiv.textContent = '';
+    if (!name || !email) {
+      statusDiv.textContent = 'Name and email are required.';
+      statusDiv.style.color = 'red';
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/jobs/${jobId}/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message })
+      });
+      const data = await res.json();
+      if (res.ok || data.success) {
+        statusDiv.textContent = 'Application sent!';
+        statusDiv.style.color = '#03dac6';
+        setTimeout(() => {
+          document.getElementById('apply-modal').style.display = 'none';
+        }, 1200);
+      } else {
+        statusDiv.textContent = data.error || 'Failed to send application.';
+        statusDiv.style.color = 'red';
+      }
+    } catch {
+      statusDiv.textContent = 'Server error.';
+      statusDiv.style.color = 'red';
+    }
+  };
+
+  // --- LOGIN MODAL ---
+  document.getElementById('open-login-modal').onclick = function(e) {
+    e.preventDefault();
+    document.getElementById('login-modal').style.display = 'flex';
+    document.getElementById('login-message').textContent = '';
+    document.getElementById('login-form').reset();
+  };
+  document.getElementById('close-login-modal').onclick = function() {
+    document.getElementById('login-modal').style.display = 'none';
+  };
+  window.addEventListener('click', function(e) {
+    if (e.target === document.getElementById('login-modal')) document.getElementById('login-modal').style.display = 'none';
+  });
+
+  let currentUser = null; // Store logged-in user info
+
+  document.getElementById('login-form').onsubmit = async function(e) {
+    e.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const msg = document.getElementById('login-message');
+    msg.textContent = '';
+    if (!username || !password) {
+      msg.textContent = 'Username and password required.';
+      msg.style.color = 'red';
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok || data.success || data.token) {
+        msg.textContent = 'Login successful!';
+        msg.style.color = '#03dac6';
+        currentUser = data.user || { username }; // Save user info
+        setTimeout(() => {
+          document.getElementById('login-modal').style.display = 'none';
+          displayUserInfo();
+        }, 1200);
+      } else {
+        msg.textContent = data.error || 'Login failed.';
+        msg.style.color = 'red';
+      }
+    } catch {
+      msg.textContent = 'Server error.';
+      msg.style.color = 'red';
+    }
+  };
+
+  // Function to display user info in header
+  function displayUserInfo() {
+    const nav = document.querySelector('nav');
+    let userSpan = document.getElementById('user-info');
+    if (!userSpan) {
+      userSpan = document.createElement('span');
+      userSpan.id = 'user-info';
+      userSpan.style = 'margin-left:1rem;color:#03dac6;font-weight:bold;';
+      nav.appendChild(userSpan);
+    }
+    userSpan.textContent = `Welcome, ${currentUser.username}`;
+  }
+
+  // --- REGISTER MODAL ---
+  document.getElementById('open-register-modal').onclick = function(e) {
+    e.preventDefault();
+    document.getElementById('register-modal').style.display = 'flex';
+    document.getElementById('register-message').textContent = '';
+    document.getElementById('register-form').reset();
+  };
+  document.getElementById('close-register-modal').onclick = function() {
+    document.getElementById('register-modal').style.display = 'none';
+  };
+  window.addEventListener('click', function(e) {
+    if (e.target === document.getElementById('register-modal')) document.getElementById('register-modal').style.display = 'none';
+  });
+
+  document.getElementById('register-form').onsubmit = async function(e) {
+    e.preventDefault();
+    const username = document.getElementById('reg-username').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const msg = document.getElementById('register-message');
+    msg.textContent = '';
+    if (!username || !email || !password) {
+      msg.textContent = 'All fields required.';
+      msg.style.color = 'red';
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+      const data = await res.json();
+      if (res.ok || data.success) {
+        msg.textContent = 'Registration successful!';
+        msg.style.color = '#03dac6';
+        setTimeout(() => {
+          document.getElementById('register-modal').style.display = 'none';
+        }, 1200);
+      } else {
+        msg.textContent = data.error || 'Registration failed.';
+        msg.style.color = 'red';
+      }
+    } catch {
+      msg.textContent = 'Server error.';
+      msg.style.color = 'red';
+    }
+  };
+
+  // --- Apply Modal Close ---
+  document.getElementById('close-apply-modal').onclick = function() {
+    document.getElementById('apply-modal').style.display = 'none';
+  };
+  window.addEventListener('click', function(e) {
+    if (e.target === document.getElementById('apply-modal')) document.getElementById('apply-modal').style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>
+use jobportal
+db.jobs.insertOne({
+  title: "Frontend Developer",
+  company: "Tech Corp",
+  location: "Remote",
+  logo: "",
+  description: "Build amazing UIs.",
+  type: "Full-time",
+  salary: "$60,000 - $80,000",
+  skills: "JavaScript,React,CSS",
+  experience: "2+ years",
+  deadline: new Date("2025-12-31"),
+  benefits: "Health, Remote work"
+})

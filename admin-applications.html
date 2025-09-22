@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Job Applications</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #121212; color: #fff; font-family: 'Segoe UI', sans-serif; }
+    h1 { color: #03dac6; text-align: center; margin: 2rem 0 1rem 0; }
+    .applications-table { width: 95%; margin: 2rem auto; border-collapse: collapse; background: #232323; border-radius: 12px; overflow: hidden; }
+    .applications-table th, .applications-table td { padding: 1rem; border-bottom: 1px solid #222; text-align: left; }
+    .applications-table th { background: #181818; color: #03dac6; }
+    .applications-table tr:last-child td { border-bottom: none; }
+    .job-title { color: #00bfa5; font-weight: bold; }
+    .applicant-email { color: #03dac6; }
+    .message-cell { max-width: 320px; word-break: break-word; }
+    .job-info { font-size: 0.95rem; color: #aaa; }
+    .no-apps { text-align: center; color: #ccc; margin: 3rem 0; font-size: 1.2rem; }
+    .back-btn { display: block; margin: 2rem auto 0 auto; background: #03dac6; color: #121212; padding: 0.7rem 2rem; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+    .back-btn:hover { background: #00bfa5; }
+  </style>
+</head>
+<body>
+  <h1>Job Applications (Admin View)</h1>
+  <div id="applications-container">
+    <div class="no-apps">Loading applications...</div>
+  </div>
+  <button class="back-btn" onclick="window.location.href='index.html'">&#8592; Back to Home</button>
+  <script>
+    const API_BASE_URL = 'http://localhost:5000'; // Change if deployed
+    async function fetchApplications() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/jobs`);
+        const jobs = await res.json();
+        if (!Array.isArray(jobs)) throw new Error('Invalid jobs data');
+        let rows = '';
+        let hasApps = false;
+        jobs.forEach(job => {
+          if (Array.isArray(job.applications) && job.applications.length > 0) {
+            job.applications.forEach(app => {
+              hasApps = true;
+              rows += `<tr>
+                <td class="job-title">${job.title}</td>
+                <td>${job.company}<div class="job-info">${job.location}</div></td>
+                <td>${new Date(app.date || app.createdAt || Date.now()).toLocaleString()}</td>
+                <td>${app.name}</td>
+                <td class="applicant-email">${app.email}</td>
+                <td class="message-cell">${app.message ? app.message.replace(/</g,'&lt;').replace(/>/g,'&gt;') : ''}</td>
+              </tr>`;
+            });
+          }
+        });
+        const container = document.getElementById('applications-container');
+        if (!hasApps) {
+          container.innerHTML = '<div class="no-apps">No applications found.</div>';
+        } else {
+          container.innerHTML = `
+            <table class="applications-table">
+              <thead>
+                <tr>
+                  <th>Job Title</th>
+                  <th>Company / Location</th>
+                  <th>Applied On</th>
+                  <th>Applicant Name</th>
+                  <th>Email</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('applications-container').innerHTML = '<div class="no-apps" style="color:red;">Failed to load applications.</div>';
+      }
+    }
+    fetchApplications();
+  </script>
+</body>
+</html>

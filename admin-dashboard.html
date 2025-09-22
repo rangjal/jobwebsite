@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #121212; color: #fff; font-family: 'Segoe UI', sans-serif; }
+    h1 { color: #03dac6; text-align: center; margin: 2rem 0 1rem 0; }
+    .admin-section { max-width: 900px; margin: 2rem auto; background: #232323; border-radius: 12px; padding: 2rem; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+    .section-title { color: #00bfa5; margin: 2rem 0 1rem 0; font-size: 1.2rem; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+    th, td { padding: 0.8rem; border-bottom: 1px solid #222; text-align: left; }
+    th { background: #181818; color: #03dac6; }
+    tr:last-child td { border-bottom: none; }
+    .action-btn { background: #03dac6; color: #121212; border: none; border-radius: 6px; padding: 0.4rem 1rem; margin-right: 0.5rem; font-weight: bold; cursor: pointer; }
+    .action-btn:hover { background: #00bfa5; }
+    .danger { background: #e53935 !important; color: #fff !important; }
+    .status-msg { margin: 1rem 0; font-size: 1rem; }
+    .back-btn { display: block; margin: 2rem auto 0 auto; background: #03dac6; color: #121212; padding: 0.7rem 2rem; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+    .back-btn:hover { background: #00bfa5; }
+  </style>
+</head>
+<body>
+  <h1>Admin Dashboard</h1>
+  <div class="admin-section">
+    <div class="section-title">Manage Jobs</div>
+    <div id="jobs-status" class="status-msg"></div>
+    <table id="jobs-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Company</th>
+          <th>Location</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="section-title">Manage Users</div>
+    <div id="users-status" class="status-msg"></div>
+    <table id="users-table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="section-title">Manage Applications</div>
+    <div id="admin-applications-list" class="status-msg"></div>
+  </div>
+  <button class="back-btn" onclick="window.location.href='index.html'">&#8592; Back to Home</button>
+  <script>
+    const API_BASE_URL = 'http://localhost:5000';
+    const token = localStorage.getItem('token');
+    // --- Jobs Management ---
+    async function loadJobs() {
+      const status = document.getElementById('jobs-status');
+      status.textContent = 'Loading jobs...';
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/jobs`);
+        const jobs = await res.json();
+        if (!Array.isArray(jobs)) throw new Error('Failed to load jobs');
+        const tbody = document.querySelector('#jobs-table tbody');
+        tbody.innerHTML = '';
+        jobs.forEach(job => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${job.title}</td>
+            <td>${job.company}</td>
+            <td>${job.location}</td>
+            <td>
+              <button class="action-btn" onclick="window.location.href='job-details.html?id=${job._id}'">View</button>
+              <button class="action-btn" onclick="editJob('${job._id}')">Edit</button>
+              <button class="action-btn danger" onclick="deleteJob('${job._id}')">Delete</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        status.textContent = '';
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    }
+    window.editJob = function(jobId) {
+      alert('Edit job feature coming soon!');
+    };
+    window.deleteJob = async function(jobId) {
+      if (!confirm('Are you sure you want to delete this job?')) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          loadJobs();
+        } else {
+          alert(data.error || 'Failed to delete job.');
+        }
+      } catch (err) {
+        alert('Server error.');
+      }
+    };
+    // --- Users Management ---
+    async function loadUsers() {
+      const status = document.getElementById('users-status');
+      status.textContent = 'Loading users...';
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/users`);
+        const users = await res.json();
+        if (!Array.isArray(users)) throw new Error('Failed to load users');
+        const tbody = document.querySelector('#users-table tbody');
+        tbody.innerHTML = '';
+        users.forEach(user => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${user.username}</td>
+            <td>${user.email}</td>
+            <td>
+              <button class="action-btn danger" onclick="deleteUser('${user._id}')">Delete</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        status.textContent = '';
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    }
+    window.deleteUser = async function(userId) {
+      if (!confirm('Are you sure you want to delete this user?')) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/users/${userId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          loadUsers();
+        } else {
+          alert(data.error || 'Failed to delete user.');
+        }
+      } catch (err) {
+        alert('Server error.');
+      }
+    };
+    // --- Function to Load and Display Applications ---
+    async function reloadApplicationsList() {
+      const token = localStorage.getItem('token');
+      const adminApplicationsList = document.getElementById('admin-applications-list');
+      adminApplicationsList.innerHTML = '<div style="color:#ccc;">Loading applications...</div>';
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/applications`, {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const applications = await res.json();
+
+        if (Array.isArray(applications) && applications.length > 0) {
+          adminApplicationsList.innerHTML = applications.map(app => `
+            <div style="border-bottom:1px solid #333;padding:0.7rem 0;">
+              <div>
+                <strong>Applicant:</strong> ${app.name} (${app.email})
+              </div>
+              <div>
+                <strong>Job:</strong> <span style="color:#03dac6;">${app.jobTitle || 'N/A'}</span> at ${app.company || 'N/A'}
+              </div>
+              <div style="font-size:0.9rem; color:#aaa; margin-top:0.3rem;">
+                <strong>Message:</strong> ${app.message || 'No message provided.'}
+              </div>
+              <div style="margin-top:0.5rem;">
+                <strong>Status:</strong>
+                <select class="application-status-select" data-appid="${app._id}" style="background:#232323;color:#fff;border:1px solid #03dac6;border-radius:4px;padding:3px 6px;">
+                  <option value="Pending" ${app.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Reviewed" ${app.status === 'Reviewed' ? 'selected' : ''}>Reviewed</option>
+                  <option value="Interview" ${app.status === 'Interview' ? 'selected' : ''}>Interview</option>
+                  <option value="Accepted" ${app.status === 'Accepted' ? 'selected' : ''}>Accepted</option>
+                  <option value="Rejected" ${app.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                </select>
+                <span class="app-status-msg" id="app-msg-${app._id}" style="margin-left:0.5rem;font-size:0.9rem;"></span>
+              </div>
+            </div>
+          `).join('');
+          attachApplicationStatusListeners();
+        } else {
+          adminApplicationsList.innerHTML = '<div style="color:#ccc;">No applications found.</div>';
+        }
+      } catch (error) {
+        adminApplicationsList.innerHTML = '<div style="color:red;">Failed to load applications.</div>';
+      }
+    }
+
+    function attachApplicationStatusListeners() {
+      const token = localStorage.getItem('token');
+      document.querySelectorAll('.application-status-select').forEach(select => {
+        select.addEventListener('change', async function() {
+          const appId = this.getAttribute('data-appid');
+          const newStatus = this.value;
+          const msgSpan = document.getElementById(`app-msg-${appId}`);
+          msgSpan.textContent = 'Updating...';
+          msgSpan.style.color = '#ccc';
+
+          try {
+            const res = await fetch(`${API_BASE_URL}/api/applications/${appId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+              },
+              body: JSON.stringify({ status: newStatus })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+              msgSpan.textContent = 'Status updated!';
+              msgSpan.style.color = '#03dac6';
+            } else {
+              msgSpan.textContent = data.error || 'Failed to update status.';
+              msgSpan.style.color = 'red';
+            }
+          } catch (error) {
+            msgSpan.textContent = 'Server error.';
+            msgSpan.style.color = 'red';
+          }
+        });
+      });
+    }
+    loadJobs();
+    loadUsers();
+    reloadApplicationsList();
+  </script>
+</body>
+</html>

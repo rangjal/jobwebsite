@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: job-portal-backend
+    env: node
+    plan: free
+    buildCommand: "npm install"
+    startCommand: "node app.js"   # <-- change from index.cjs to app.js
+    envVars:
+      - key: MONGODB_URI
+        value: mongodb+srv://<your-mongodb-connection-string>
+    autoDeploy: true
+    branch: main
+    rootDir: .
+    filePath: "C:\\Users\\R MUSHAHARY\\OneDrive\\Desktop\\JOB-PORTAL\\HTML\\backend\\render.yaml"

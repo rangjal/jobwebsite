@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Job Portal</title>
+  <style>
+    body { background: #181818; color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; }
+    h1 { text-align: center; margin-top: 2rem; }
+    .container { max-width: 1100px; margin: 2rem auto; background: #232323; border-radius: 12px; padding: 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.18); }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+    th, td { padding: 0.7rem 0.5rem; border-bottom: 1px solid #333; text-align: left; }
+    th { background: #03dac6; color: #232323; }
+    tr:last-child td { border-bottom: none; }
+    button { background: #e53935; color: #fff; border: none; border-radius: 6px; padding: 0.4rem 1rem; cursor: pointer; font-weight: bold; }
+    button.edit { background: #00bfa5; margin-right: 0.5rem; }
+    .section-title { margin-top: 2.5rem; margin-bottom: 1rem; font-size: 1.3rem; color: #03dac6; }
+    .logout-btn { position: fixed; top: 20px; right: 30px; background: #03dac6; color: #232323; }
+    .hidden { display: none; }
+    .error { color: #e53935; margin-bottom: 1rem; }
+    nav { background: #232323; padding: 1rem 0; text-align: center; }
+    nav a { color: #03dac6; margin: 0 1.5rem; font-weight: bold; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Jobs</a>
+    <a href="profile.html">Profile</a>
+    <a href="admin.html">Admin</a>
+    <a href="feedback.html">Feedback</a>
+  </nav>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+  <h1>Admin Dashboard</h1>
+  <div class="container">
+    <div id="error-msg" class="error hidden"></div>
+    <div class="section-title">All Jobs</div>
+    <table id="jobs-table">
+      <thead>
+        <tr><th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="section-title">All Users</div>
+    <table id="users-table">
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Admin</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <script>
+const API_BASE_URL = 'http://localhost:5000';
+const errorMsg = document.getElementById('error-msg');
+
+// --- Auth check ---
+if (localStorage.getItem('isAdmin') !== 'true' || !localStorage.getItem('token')) {
+  document.body.innerHTML = '<div style="color:red;text-align:center;margin-top:3rem;font-size:1.3rem;">Access denied. Admins only.</div>';
+  throw new Error('Not admin');
+}
+
+function logout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('isAdmin');
+  window.location.href = 'index.html';
+}
+
+// --- Jobs Table ---
+async function loadJobs() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/jobs`);
+    const jobs = await res.json();
+    const tbody = document.querySelector('#jobs-table tbody');
+    tbody.innerHTML = '';
+    jobs.forEach(job => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${job.title}</td>
+        <td>${job.company}</td>
+        <td>${job.location}</td>
+        <td>${job.type || ''}</td>
+        <td>
+          <button class="edit" onclick="editJob('${job._id}')">Edit</button>
+          <button onclick="deleteJob('${job._id}')">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    showError('Failed to load jobs.');
+  }
+}
+
+async function deleteJob(id) {
+  if (!confirm('Delete this job?')) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/jobs/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+    });
+    if (res.ok) loadJobs();
+    else showError('Failed to delete job.');
+  } catch { showError('Server error.'); }
+}
+
+function editJob(id) {
+  alert('Edit job feature coming soon!');
+}
+
+// --- Users Table ---
+async function loadUsers() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/users`);
+    const users = await res.json();
+    const tbody = document.querySelector('#users-table tbody');
+    tbody.innerHTML = '';
+    users.forEach(user => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${user.username}</td>
+        <td>${user.email}</td>
+        <td>${user.isAdmin ? 'Yes' : 'No'}</td>
+        <td>
+          <button onclick="deleteUser('${user._id}')">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    showError('Failed to load users.');
+  }
+}
+
+async function deleteUser(id) {
+  if (!confirm('Delete this user?')) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/users/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+    });
+    if (res.ok) loadUsers();
+    else showError('Failed to delete user.');
+  } catch { showError('Server error.'); }
+}
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.remove('hidden');
+  setTimeout(() => errorMsg.classList.add('hidden'), 3000);
+}
+
+// --- Initial load ---
+loadJobs();
+loadUsers();
+  </script>
+</body>
+</html>
